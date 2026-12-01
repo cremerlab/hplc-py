@@ -1532,9 +1532,6 @@ to `fit_peaks()`."""
                         self._viz_unit_display = "unit" in d.keys()
                         if "concentration" in d.keys():
                             self._viz_min_one_concentration = True
-                            # Only open (and close) the bracket when there is a
-                            # concentration to show, so compounds mapped without
-                            # a calibration don't get a stray "]".
                             label += f"\n[{d.concentration.values[0]:0.3g}"
                             if self._viz_unit_display:
                                 label += f" {d['unit'].values[0]}"
