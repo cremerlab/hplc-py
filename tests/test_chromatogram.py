@@ -326,6 +326,27 @@ def test_map_peaks_missing_compound_not_last():
     assert 'absent' not in mapped['compound'].values
 
 
+def test_map_peaks_optional_calibration():
+    """A matched compound can lack a calibration or a concentration unit."""
+    data = pd.read_csv('./tests/test_data/test_assessment_chrom.csv')
+    chrom = hplc.quant.Chromatogram(data, cols={'time': 'x', 'signal': 'y'})
+    peaks = chrom.fit_peaks()
+    times = peaks['retention_time'].values
+    params = {
+        'standard': {'retention_time': times[0], 'slope': 2, 'intercept': 0, 'unit': 'mM'},
+        'marker': {'retention_time': times[1]},
+        'sample': {'retention_time': times[2], 'slope': 2, 'intercept': 0},
+    }
+
+    mapped = chrom.map_peaks(params)
+    assert list(mapped['compound']) == ['standard', 'marker', 'sample']
+    assert pd.isna(mapped['concentration'].iloc[1])
+    assert mapped['concentration'].iloc[2] == peaks['area'].iloc[2] / 2
+    del params['sample']
+    assert len(chrom.map_peaks(params)) == 2
+    assert len(chrom.map_peaks(params, include_unmapped=True)) == len(peaks)
+
+
 def test_many_peaks():
     """
     Ensures that a warning is raised if there are 10 or more peaks in a given window. 
