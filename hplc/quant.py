@@ -1132,7 +1132,7 @@ check if the subtraction is acceptable!
                             "unit"
                         ]
         if include_unmapped == False:
-            peak_df.dropna(inplace=True)
+            peak_df = peak_df.dropna(subset=["compound"])
         self.quantified_peaks = peak_df
         self._mapped_peaks = mapper
         return peak_df
